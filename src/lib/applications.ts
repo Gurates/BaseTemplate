@@ -1,10 +1,8 @@
-type ApplicationType = 'delegate' | 'delegation' | 'chairboard' | 'admin' | 'press' | 'song';
-// Keep the same ID on a retry, including when the provider saved a row but the
-// browser never received its response. No personal data goes into localStorage.
+// Aynı başvuru tekrar gönderilirse aynı kimlik kullanılır; böylece çift kayıt oluşmaz.
 const pendingRequests = new Map<string, string>();
 
 function createRequestId(): string {
-  // randomUUID requires HTTPS; getRandomValues also works on local-network HTTP.
+  // randomUUID yalnızca HTTPS'te çalışır; bu yöntem yerel ağda da çalışır.
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -12,7 +10,7 @@ function createRequestId(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export const submitApplication = async (type: ApplicationType, data: Record<string, string | number>): Promise<void> => {
+export const submitApplication = async (type: string, data: Record<string, string | number>, website = ''): Promise<void> => {
   const fingerprint = JSON.stringify({ type, data });
   let requestId = pendingRequests.get(fingerprint);
   if (!requestId) {
@@ -24,7 +22,7 @@ export const submitApplication = async (type: ApplicationType, data: Record<stri
   try {
     response = await fetch('/api/applications', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, data, requestId }), signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({ type, data, requestId, website }), signal: AbortSignal.timeout(30000),
     });
   } catch {
     throw new Error('We couldn’t confirm your submission. Please try again; your details are still here.');

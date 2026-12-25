@@ -1,17 +1,5 @@
-// Generated with node scripts/build-sheets-script.mjs
+// npm run sheets:build ile üretilir; elle düzenlemeyin.
 const APPLICATION_FIELDS = {
-  "song": {
-    "song_title": {
-      "label": "Song name",
-      "max": 120,
-      "required": true
-    },
-    "artist": {
-      "label": "Artist",
-      "max": 120,
-      "required": false
-    }
-  },
   "delegate": {
     "full_name": {
       "label": "Full name",
@@ -21,6 +9,11 @@ const APPLICATION_FIELDS = {
     "school": {
       "label": "School",
       "max": 150,
+      "required": true
+    },
+    "grade": {
+      "label": "Grade",
+      "max": 100,
       "required": true
     },
     "email": {
@@ -33,29 +26,24 @@ const APPLICATION_FIELDS = {
       "max": 25,
       "required": true
     },
-    "grade": {
-      "label": "Grade",
-      "max": 20,
-      "required": true
-    },
-    "exp_list": {
+    "mun_experience": {
       "label": "MUN experience",
       "max": 3000,
       "required": false
     },
-    "committee_preference_1": {
+    "committee_1": {
       "label": "1st committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
-    "committee_preference_2": {
+    "committee_2": {
       "label": "2nd committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
-    "committee_preference_3": {
+    "committee_3": {
       "label": "3rd committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
     "motivation_letter": {
@@ -85,6 +73,17 @@ const APPLICATION_FIELDS = {
       "max": 150,
       "required": true
     },
+    "delegation_name": {
+      "label": "Delegation name",
+      "max": 150,
+      "required": true
+    },
+    "expected_members": {
+      "label": "Expected members",
+      "max": 200,
+      "required": true,
+      "number": true
+    },
     "email": {
       "label": "Email",
       "max": 100,
@@ -95,22 +94,12 @@ const APPLICATION_FIELDS = {
       "max": 25,
       "required": true
     },
-    "delegation_name": {
-      "label": "Delegation name",
-      "max": 150,
-      "required": true
-    },
-    "expected_members": {
-      "label": "Expected members",
-      "max": 3,
-      "required": true
-    },
-    "all_emails": {
+    "member_emails": {
       "label": "Member emails",
       "max": 3000,
       "required": true
     },
-    "all_phones": {
+    "member_phones": {
       "label": "Member phones",
       "max": 1500,
       "required": true
@@ -132,6 +121,11 @@ const APPLICATION_FIELDS = {
       "max": 150,
       "required": true
     },
+    "grade": {
+      "label": "Grade",
+      "max": 100,
+      "required": true
+    },
     "email": {
       "label": "Email",
       "max": 100,
@@ -142,29 +136,24 @@ const APPLICATION_FIELDS = {
       "max": 25,
       "required": true
     },
-    "grade": {
-      "label": "Grade",
-      "max": 20,
-      "required": true
-    },
-    "exp_list": {
+    "mun_experience": {
       "label": "MUN experience",
       "max": 3000,
       "required": false
     },
-    "pref1": {
+    "committee_1": {
       "label": "1st committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
-    "pref2": {
+    "committee_2": {
       "label": "2nd committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
-    "pref3": {
+    "committee_3": {
       "label": "3rd committee",
-      "max": 32,
+      "max": 100,
       "required": true
     },
     "motivation_letter": {
@@ -212,7 +201,7 @@ const APPLICATION_FIELDS = {
       "max": 2000,
       "required": false
     },
-    "references_text": {
+    "references": {
       "label": "References",
       "max": 1000,
       "required": false
@@ -229,6 +218,11 @@ const APPLICATION_FIELDS = {
       "max": 150,
       "required": true
     },
+    "grade": {
+      "label": "Grade",
+      "max": 100,
+      "required": true
+    },
     "email": {
       "label": "Email",
       "max": 100,
@@ -239,24 +233,19 @@ const APPLICATION_FIELDS = {
       "max": 25,
       "required": true
     },
-    "grade": {
-      "label": "Grade",
-      "max": 20,
-      "required": true
-    },
-    "org_exp_list": {
+    "experience": {
       "label": "Experience",
       "max": 3000,
+      "required": false
+    },
+    "references": {
+      "label": "References",
+      "max": 1000,
       "required": false
     },
     "message": {
       "label": "Additional information",
       "max": 2000,
-      "required": false
-    },
-    "references_text": {
-      "label": "References",
-      "max": 1000,
       "required": false
     }
   },
@@ -271,6 +260,11 @@ const APPLICATION_FIELDS = {
       "max": 150,
       "required": true
     },
+    "grade": {
+      "label": "Grade",
+      "max": 100,
+      "required": true
+    },
     "email": {
       "label": "Email",
       "max": 100,
@@ -281,12 +275,7 @@ const APPLICATION_FIELDS = {
       "max": 25,
       "required": true
     },
-    "grade": {
-      "label": "Grade",
-      "max": 20,
-      "required": true
-    },
-    "org_exp_list": {
+    "experience": {
       "label": "Experience",
       "max": 3000,
       "required": false
@@ -296,30 +285,49 @@ const APPLICATION_FIELDS = {
       "max": 150,
       "required": false
     },
+    "references": {
+      "label": "References",
+      "max": 1000,
+      "required": false
+    },
     "message": {
       "label": "Additional information",
       "max": 2000,
       "required": false
+    }
+  },
+  "song": {
+    "song_title": {
+      "label": "Song name",
+      "max": 120,
+      "required": true
     },
-    "references_text": {
-      "label": "References",
-      "max": 1000,
+    "artist": {
+      "label": "Artist",
+      "max": 120,
       "required": false
     }
   }
+};
+const TAB_NAMES = {
+  "delegate": "Delegates",
+  "delegation": "Delegations",
+  "chairboard": "Chairboard",
+  "admin": "Admin Staff",
+  "press": "Press",
+  "song": "Song Requests"
 };
 
 // MUN template application receiver. Run setupSheets once, then deploy as a Web App.
 // Script Properties: SPREADSHEET_ID and APPLICATIONS_WEBHOOK_SECRET.
 // Execute as: Me. Access: Anyone. The shared secret authenticates the server.
-const TAB_NAMES = { delegate: 'Delegates', delegation: 'Delegations', chairboard: 'Chairboard', admin: 'Admin Staff', press: 'Press', song: 'Song Requests' };
 
 function jsonResponse(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doGet() {
-  return jsonResponse({success: false, error: 'Method not allowed.', receiverVersion: 'mun-template-sheets-v2'});
+  return jsonResponse({success: false, error: 'Method not allowed.', receiverVersion: 'mun-template-sheets-v3'});
 }
 
 function secretsMatch(left, right) {
@@ -352,7 +360,7 @@ function ensureSheet(book, type) {
     sheet.setColumnWidths(3, headers.length - 2, 190);
     sheet.getRange(1, 3, sheet.getMaxRows(), headers.length - 2).setWrap(true).setVerticalAlignment('top').setFontSize(11);
     Object.keys(APPLICATION_FIELDS[type]).forEach((key, index) => {
-      if (APPLICATION_FIELDS[type][key].max >= 1000) sheet.setColumnWidth(index + 5, 420);
+      if (!APPLICATION_FIELDS[type][key].number && APPLICATION_FIELDS[type][key].max >= 1000) sheet.setColumnWidth(index + 5, 420);
     });
     sheet.setRowHeight(1, 32);
     sheet.getRange(1, 3, sheet.getMaxRows(), headers.length - 2).createFilter();
@@ -387,8 +395,8 @@ function doPost(event) {
     if (Object.keys(input.data).some(key => !Object.prototype.hasOwnProperty.call(fields,key))) return jsonResponse({success:false,error:'Invalid fields.'});
     const values = Object.keys(fields).map(key => {
       const value = input.data[key];
-      if (key === 'expected_members') {
-        if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 500) throw new Error('Invalid members');
+      if (fields[key].number && value !== '') {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > fields[key].max) throw new Error('Invalid number');
         return value;
       }
       if (typeof value !== 'string' || value.length > fields[key].max || value.indexOf('\u0000') !== -1 || (fields[key].required && !value.trim())) throw new Error('Invalid value');

@@ -1,11 +1,10 @@
-import { CONFERENCE_INFO } from '../data/conferenceData';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, LoaderCircle, Music2, Send, X } from 'lucide-react';
+import { conference } from '../../site/conference';
+import { SONG_FORM } from '../../shared/applications';
 import { submitApplication } from '../lib/applications';
 
-interface SongRequestModalProps { onClose: () => void; }
-
-export const SongRequestModal: React.FC<SongRequestModalProps> = ({ onClose }) => {
+export function SongRequestModal({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sending = useRef(false);
   const [song, setSong] = useState('');
@@ -24,7 +23,7 @@ export const SongRequestModal: React.FC<SongRequestModalProps> = ({ onClose }) =
     };
   }, []);
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending.current) return;
     if (!song.trim()) { setError('Please enter a song name.'); return; }
@@ -32,7 +31,7 @@ export const SongRequestModal: React.FC<SongRequestModalProps> = ({ onClose }) =
     setStatus('sending');
     setError('');
     try {
-      await submitApplication('song', {
+      await submitApplication(SONG_FORM, {
         song_title: song.trim(),
         artist: artist.trim(),
       });
@@ -52,7 +51,7 @@ export const SongRequestModal: React.FC<SongRequestModalProps> = ({ onClose }) =
       <div className="song-card">
         <button type="button" className="song-close" aria-label="Close song request" disabled={status === 'sending'} onClick={() => dialogRef.current?.close()}><X size={20} /></button>
         <div className="song-icon"><Music2 size={27} /></div>
-        <p className="song-eyebrow">THE SOUNDTRACK OF {CONFERENCE_INFO.name}</p>
+        <p className="song-eyebrow">THE SOUNDTRACK OF {conference.name}</p>
         <h2 id="song-title">Choose Your Song</h2>
         {status === 'success' ? (
           <div className="song-success" role="status">
@@ -80,4 +79,4 @@ export const SongRequestModal: React.FC<SongRequestModalProps> = ({ onClose }) =
       </div>
     </dialog>
   );
-};
+}

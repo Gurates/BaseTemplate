@@ -1,83 +1,47 @@
-import { COMMITTEES_DATA } from './data/conferenceData';
-import React, { useState, useEffect } from 'react';
-import { Navbar, PageView } from './components/Navbar';
-import { HomePage } from './components/HomePage';
-import { CommitteesPage } from './components/CommitteesPage';
-import { ApplyPage } from './components/ApplyPage';
+import { useEffect, useState } from 'react';
+import { Navbar } from './components/Navbar';
+import { ApplyPage } from './pages/ApplyPage';
+import { CommitteesPage } from './pages/CommitteesPage';
+import { HomePage } from './pages/HomePage';
+import type { PageView } from './types';
 
-export const App: React.FC = () => {
-  const getInitialPage = (): PageView => {
-    const path = window.location.pathname.toLowerCase();
-    const hash = window.location.hash.toLowerCase();
-    if (path.includes('/committees') || hash.includes('committees')) {
-      return 'committees';
-    }
-    if (path.includes('/apply') || hash.includes('apply')) {
-      return 'apply';
-    }
-    return 'home';
-  };
+function pageFromUrl(): PageView {
+  const path = window.location.pathname.toLowerCase();
+  if (path.startsWith('/committees')) return 'committees';
+  if (path.startsWith('/apply')) return 'apply';
+  return 'home';
+}
 
-  const initialPage = getInitialPage();
-
-  const [currentPage, setCurrentPage] = useState<PageView>(initialPage);
-  const [selectedCommitteeForApply, setSelectedCommitteeForApply] = useState<string>(COMMITTEES_DATA[0]?.id || '');
+export function App() {
+  const [page, setPage] = useState(pageFromUrl);
+  const [committeeId, setCommitteeId] = useState('');
 
   useEffect(() => {
-    const handlePopState = () => {
-      const page = getInitialPage();
-      setCurrentPage(page);
-    };
-
+    const handlePopState = () => setPage(pageFromUrl());
     window.addEventListener('popstate', handlePopState);
-    window.addEventListener('hashchange', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('hashchange', handlePopState);
-    };
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigate = (page: PageView) => {
-    setCurrentPage(page);
-    const targetUrl = page === 'home' ? '/' : `/${page}`;
-    if (window.location.pathname !== targetUrl) {
-      window.history.pushState({}, '', targetUrl);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const navigate = (next: PageView) => {
+    const url = next === 'home' ? '/' : `/${next}`;
+    if (window.location.pathname !== url) window.history.pushState({}, '', url);
+    setPage(next);
+    window.scrollTo({ top: 0 });
   };
 
-  const handleSelectCommitteeForApply = (committeeId: string) => {
-    setSelectedCommitteeForApply(committeeId);
+  const applyFor = (id: string) => {
+    setCommitteeId(id);
+    navigate('apply');
   };
 
   return (
-    <div className="min-h-screen bg-[#060608] text-[#f8fafc] flex flex-col">
-      <div className="flex flex-col flex-grow">
-        <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
-
-        <main className="flex-grow">
-          {currentPage === 'home' && (
-            <HomePage onNavigate={handleNavigate} />
-          )}
-
-          {currentPage === 'committees' && (
-            <CommitteesPage
-              onNavigate={handleNavigate}
-              onSelectCommitteeForApply={handleSelectCommitteeForApply}
-            />
-          )}
-
-          {currentPage === 'apply' && (
-            <ApplyPage
-              initialCommitteeId={selectedCommitteeForApply}
-              onNavigate={handleNavigate}
-            />
-          )}
-
-        </main>
-      </div>
-    </div>
+    <>
+      <Navbar currentPage={page} onNavigate={navigate} />
+      <main>
+        {page === 'home' && <HomePage onNavigate={navigate} />}
+        {page === 'committees' && <CommitteesPage onApply={applyFor} />}
+        {page === 'apply' && <ApplyPage committeeId={committeeId} onNavigate={navigate} />}
+      </main>
+    </>
   );
-};
-
-export default App;
+}

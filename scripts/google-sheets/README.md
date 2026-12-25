@@ -9,7 +9,7 @@ Bu klasördeki **`Code.gs`**, başvuruları ve şarkı isteklerini Google Sheets
    | Özellik | Değer |
    | --- | --- |
    | `SPREADSHEET_ID` | Sheet adresindeki `/d/` ile `/edit` arasındaki kimlik |
-   | `APPLICATIONS_WEBHOOK_SECRET` | Kendinizin oluşturduğu, en az 32 karakterlik rastgele gizli değer |
+   | `APPLICATIONS_WEBHOOK_SECRET` | `npm run setup` komutunun `.env` dosyasına yazdığı değer |
    | `TIMEZONE` | İsteğe bağlı; örneğin `Europe/Istanbul`. Boşsa UTC kullanılır. |
 
 4. Proje ayarlarından manifest dosyasını görünür yapın. Apps Script'teki `appsscript.json` içeriğini bu klasördeki aynı adlı dosyayla değiştirin.
@@ -24,4 +24,13 @@ Bu klasördeki **`Code.gs`**, başvuruları ve şarkı isteklerini Google Sheets
 
 Siteyi yeniden başlatın; yayındaki ortam değişkenleri için yeniden dağıtım yapın. Formlar artık sunucudaki `/api/applications` üzerinden bu script'e gönderilir.
 
-Form alanlarını değiştirdiğinizde proje kökünde `npm run sheets:build` çalıştırın. Güncellenen `Code.gs` dosyasını tekrar yapıştırıp Web App dağıtımını yeni sürümle güncelleyin. Kalıcı kod değişiklikleri `receiver-template.gs` üzerinde yapılır; `Code.gs` bu şablondan üretilir. `enable-songs.gs` yalnızca eski kurulumlar için bir geçiş dosyasıdır; yeni kurulumda gerekli değildir.
+Bağlantıyı denemek için `npm run sheets:test -- all` çalıştırın; her sekmeye bir `[TEST]` satırı eklenir.
+
+## Formlar değiştiğinde
+
+1. Proje kökünde `npm run sheets:build` çalıştırın.
+2. Yeni `Code.gs` dosyasını Apps Script'e tekrar yapıştırıp kaydedin.
+3. Soru eklediyseniz, sildiyseniz veya sırasını değiştirdiyseniz tablodaki eski sekmeyi yeniden adlandırın (örneğin `Delegates eski`) ve `setupSheets` fonksiyonunu çalıştırın. Sütunlar uyuşmazsa script, verileri karıştırmamak için yeni başvuruları reddeder.
+4. **Dağıt → Dağıtımları yönet → Düzenle → Yeni sürüm** ile dağıtın. Böylece `/exec` adresi değişmez.
+
+Kalıcı kod değişikliklerini `receiver-template.gs` üzerinde yapın; `Code.gs` bu şablondan üretilir.

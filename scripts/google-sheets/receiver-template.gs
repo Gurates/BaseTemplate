@@ -1,14 +1,13 @@
 // MUN template application receiver. Run setupSheets once, then deploy as a Web App.
 // Script Properties: SPREADSHEET_ID and APPLICATIONS_WEBHOOK_SECRET.
 // Execute as: Me. Access: Anyone. The shared secret authenticates the server.
-const TAB_NAMES = { delegate: 'Delegates', delegation: 'Delegations', chairboard: 'Chairboard', admin: 'Admin Staff', press: 'Press', song: 'Song Requests' };
 
 function jsonResponse(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doGet() {
-  return jsonResponse({success: false, error: 'Method not allowed.', receiverVersion: 'mun-template-sheets-v2'});
+  return jsonResponse({success: false, error: 'Method not allowed.', receiverVersion: 'mun-template-sheets-v3'});
 }
 
 function secretsMatch(left, right) {
@@ -41,7 +40,7 @@ function ensureSheet(book, type) {
     sheet.setColumnWidths(3, headers.length - 2, 190);
     sheet.getRange(1, 3, sheet.getMaxRows(), headers.length - 2).setWrap(true).setVerticalAlignment('top').setFontSize(11);
     Object.keys(APPLICATION_FIELDS[type]).forEach((key, index) => {
-      if (APPLICATION_FIELDS[type][key].max >= 1000) sheet.setColumnWidth(index + 5, 420);
+      if (!APPLICATION_FIELDS[type][key].number && APPLICATION_FIELDS[type][key].max >= 1000) sheet.setColumnWidth(index + 5, 420);
     });
     sheet.setRowHeight(1, 32);
     sheet.getRange(1, 3, sheet.getMaxRows(), headers.length - 2).createFilter();
@@ -76,8 +75,8 @@ function doPost(event) {
     if (Object.keys(input.data).some(key => !Object.prototype.hasOwnProperty.call(fields,key))) return jsonResponse({success:false,error:'Invalid fields.'});
     const values = Object.keys(fields).map(key => {
       const value = input.data[key];
-      if (key === 'expected_members') {
-        if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 500) throw new Error('Invalid members');
+      if (fields[key].number && value !== '') {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > fields[key].max) throw new Error('Invalid number');
         return value;
       }
       if (typeof value !== 'string' || value.length > fields[key].max || value.indexOf('\u0000') !== -1 || (fields[key].required && !value.trim())) throw new Error('Invalid value');

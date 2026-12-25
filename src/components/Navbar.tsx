@@ -1,161 +1,84 @@
-import { CONFERENCE_INFO } from '../data/conferenceData';
-import React, { useState, useEffect } from 'react';
-import { FlameLogo } from './FlameLogo';
+import { useEffect, useState } from 'react';
 import { Menu, Music2, X } from 'lucide-react';
+import { conference } from '../../site/conference';
+import type { PageView } from '../types';
+import { Logo } from './Logo';
 import { SongRequestModal } from './SongRequestModal';
 
-export type PageView = 'home' | 'committees' | 'apply';
+const links: { label: string; page: PageView }[] = [
+  { label: 'Home', page: 'home' },
+  { label: 'Committees', page: 'committees' },
+  { label: 'Apply', page: 'apply' },
+];
 
 interface NavbarProps {
   currentPage: PageView;
   onNavigate: (page: PageView) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
+export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [songModalOpen, setSongModalOpen] = useState(false);
-
-  const openSongRequest = () => {
-    setMobileMenuOpen(false);
-    setSongModalOpen(true);
-  };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [songOpen, setSongOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks: { label: string; page: PageView }[] = [
-    { label: 'Home', page: 'home' },
-    { label: 'Committees', page: 'committees' },
-    { label: 'Apply', page: 'apply' }
-  ];
-
-  const handleNavClick = (page: PageView) => {
+  const go = (page: PageView) => {
+    setMenuOpen(false);
     onNavigate(page);
-    setMobileMenuOpen(false);
   };
 
-  const isSolid = scrolled || currentPage !== 'home';
+  const openSong = () => {
+    setMenuOpen(false);
+    setSongOpen(true);
+  };
+
+  const navButtons = links.map(({ label, page }) => (
+    <button key={page} type="button" className="nav-link" aria-current={currentPage === page ? 'page' : undefined} onClick={() => go(page)}>
+      {label}
+    </button>
+  ));
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          isSolid
-            ? 'py-3.5 bg-[#060608]/96 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/80'
-            : 'py-5 bg-transparent'
-        }`}
-      >
-        <div className="section-container">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => handleNavClick('home')}
-              className="flex items-center gap-3 bg-transparent border-0 cursor-pointer p-0 group text-left"
-              style={{ background: 'none', border: 'none', outline: 'none' }}
-            >
-              <FlameLogo size="sm" showText={false} glow={true} />
-              <div className="flex items-center gap-2">
-                <span className="font-serif text-2xl font-bold tracking-tight text-white group-hover:text-amber-400 transition-colors">
-                  {CONFERENCE_INFO.name}
-                </span>
-                <span className="text-[10px] font-mono font-semibold text-amber-400">
-                  {CONFERENCE_INFO.year}
-                </span>
-              </div>
-            </button>
-
-            <nav className="hidden md:flex items-center gap-8">
-              <div className="nav-links-container" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-                {navLinks.map((link) => {
-                  const isActive = currentPage === link.page;
-                  return (
-                    <button
-                      key={link.page}
-                      onClick={() => handleNavClick(link.page)}
-                      className={`nav-link-btn ${isActive ? 'active' : ''}`}
-                      style={{
-                        position: 'relative',
-                        padding: '6px 8px',
-                        margin: '0 8px',
-                        color: isActive ? '#ffffff' : '#94a3b8',
-                        fontWeight: isActive ? 600 : 500,
-                        fontSize: '0.95rem',
-                        background: 'none',
-                        border: 'none',
-                        outline: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <span>{link.label}</span>
-                      <span
-                        className="nav-link-indicator"
-                        style={{
-                          width: isActive ? '100%' : '0%'
-                        }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-              <button type="button" className="nav-song-button" onClick={openSongRequest} aria-haspopup="dialog">
+      <header className={`navbar${scrolled || currentPage !== 'home' ? ' navbar-solid' : ''}`}>
+        <div className="navbar-inner">
+          <button type="button" className="navbar-brand" aria-label={`${conference.name} home`} onClick={() => go('home')}>
+            <Logo />
+            <span className="navbar-name">{conference.name}</span>
+            <span className="navbar-year">{conference.year}</span>
+          </button>
+          <nav className="navbar-links" aria-label="Main">
+            {navButtons}
+            {conference.songRequests && (
+              <button type="button" className="nav-song-button" onClick={openSong} aria-haspopup="dialog">
                 <Music2 size={16} /> Choose Your Song
               </button>
-            </nav>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-white cursor-pointer hover:bg-white/10 transition-colors"
-              aria-label="Menu"
-              style={{ outline: 'none' }}
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-
-          </div>
+            )}
+          </nav>
+          <button type="button" className="navbar-toggle" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
       </header>
 
-      <div
-        className={`md:hidden fixed inset-0 z-40 bg-[#060608]/98 backdrop-blur-2xl flex flex-col justify-center items-center px-8 transition-all duration-300 ${
-          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="flex flex-col items-center gap-8 w-full max-w-xs text-center">
-          <FlameLogo size="md" showText={false} glow={true} className="mb-2" />
-          
-          <div className="flex flex-col gap-6 w-full">
-            {navLinks.map((link) => {
-              const isActive = currentPage === link.page;
-              return (
-                <button
-                  key={link.page}
-                  onClick={() => handleNavClick(link.page)}
-                  className={`text-2xl font-serif font-bold transition-all py-2 border-b border-white/5 ${
-                    isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
-                  }`}
-                  style={{ background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', outline: 'none' }}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={openSongRequest}
-            className="btn-primary w-full text-center text-sm py-3.5 mt-4 song-menu-button"
-            aria-haspopup="dialog"
-          >
-            <Music2 size={18} /> CHOOSE YOUR SONG
-          </button>
-        </div>
-      </div>
-      {songModalOpen && <SongRequestModal onClose={() => setSongModalOpen(false)} />}
+      {menuOpen && (
+        <nav className="mobile-menu" aria-label="Mobile">
+          <Logo size={72} />
+          {navButtons}
+          {conference.songRequests && (
+            <button type="button" className="btn-primary" onClick={openSong} aria-haspopup="dialog">
+              <Music2 size={18} /> Choose Your Song
+            </button>
+          )}
+        </nav>
+      )}
+      {songOpen && <SongRequestModal onClose={() => setSongOpen(false)} />}
     </>
   );
-};
+}

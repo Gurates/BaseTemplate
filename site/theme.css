@@ -1,0 +1,27 @@
+/* Sitenin tüm renk ve yazı tipleri. --brand, telefon tarayıcısının çubuk rengi olarak da kullanılır. */
+:root {
+  --brand: #4a0e14;
+  --brand-strong: #751822;
+  --accent: #c86868;
+  --accent-soft: #f6d8d8;
+
+  /* Menü, Komiteler ve Başvuru sayfaları */
+  --page-bg: #090709;
+  --page-card: #0c0c14;
+  --page-text: #ffffff;
+  --page-muted: #c4b8bf;
+  --page-dim: #a58e9b;
+  --page-highlight: #d99b9d;
+
+  /* Ana sayfa */
+  --home-bg: #080d17;
+  --home-card: #0f172a;
+  --home-raised: #1e293b;
+  --home-border: #334155;
+  --home-text: #cbd5e1;
+  --home-muted: #94a3b8;
+  --home-highlight: #93c5fd;
+
+  --font-heading: 'Cinzel Variable', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
